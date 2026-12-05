@@ -1,3 +1,4 @@
+import { UpcomingTasks } from "@/features/reminders/reminders"
 import { useQuery } from "@tanstack/react-query"
 import { PlusIcon, UsersIcon } from "lucide-react"
 import { Link } from "react-router"
@@ -27,6 +28,8 @@ export function GroupsPage() {
           </Button>
         )}
       </div>
+
+      <UpcomingTasks />
 
       {query.isPending ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">

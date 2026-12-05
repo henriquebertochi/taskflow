@@ -11,12 +11,12 @@ const fieldError = (field: string, message: string) =>
   new AppError(400, "VALIDATION_ERROR", "Verifique os campos informados", { [field]: message });
 
 // Colunas comuns a todas as consultas de tarefa; $1 é sempre o fuso (para "hoje").
-const TASK_COLUMNS = `
+export const TASK_COLUMNS = `
   t.id, t.group_id, t.title, t.description, t.status, t.due_date, t.created_at, t.updated_at,
   t.assignee_id, u.name AS assignee_name,
   (t.status <> 'done' AND t.due_date < (now() AT TIME ZONE $1)::date) AS overdue`;
 
-function toTask(r: any) {
+export function toTask(r: any) {
   return {
     id: r.id as number,
     groupId: r.group_id as number,
@@ -33,7 +33,7 @@ function toTask(r: any) {
 
 export type Task = ReturnType<typeof toTask>;
 
-async function today(): Promise<string> {
+export async function today(): Promise<string> {
   const { rows } = await pool.query("SELECT (now() AT TIME ZONE $1)::date AS today", [config.timezone]);
   return rows[0].today;
 }

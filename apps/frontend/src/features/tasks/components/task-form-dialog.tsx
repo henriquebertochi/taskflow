@@ -1,3 +1,4 @@
+import { upcomingKey } from "@/lib/api/sprint-three"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useQueryClient } from "@tanstack/react-query"
 import { useState } from "react"
@@ -65,7 +66,10 @@ function TaskForm({ groupId, members, task, onOpenChange }: TaskFormDialogProps)
     try {
       if (task) await tasksApi.update(groupId, task.id, input)
       else await tasksApi.create(groupId, input)
-      await queryClient.invalidateQueries({ queryKey: taskKeys.list(groupId) })
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: taskKeys.list(groupId) }),
+        queryClient.invalidateQueries({ queryKey: upcomingKey }),
+      ])
       toast.success(task ? "Tarefa atualizada" : "Tarefa criada")
       onOpenChange(false)
     } catch (error) {

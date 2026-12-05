@@ -1,3 +1,4 @@
+import { upcomingKey } from "@/lib/api/sprint-three"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 import {
@@ -25,7 +26,10 @@ export function DeleteTaskDialog({ groupId, task, onOpenChange }: DeleteTaskDial
   const remove = useMutation({
     mutationFn: (t: Task) => tasksApi.remove(groupId, t.id),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: taskKeys.list(groupId) })
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: taskKeys.list(groupId) }),
+        queryClient.invalidateQueries({ queryKey: upcomingKey }),
+      ])
       toast.success("Tarefa excluída")
       onOpenChange(false)
     },

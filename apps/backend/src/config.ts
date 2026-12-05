@@ -1,5 +1,5 @@
 try {
-  process.loadEnvFile();
+  process.loadEnvFile(new URL('../../../../.env', import.meta.url));
 } catch {
   // sem .env: usa apenas as variáveis do ambiente
 }

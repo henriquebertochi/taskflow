@@ -7,6 +7,7 @@ import { errorHandler, notFoundHandler } from "./lib/errors.js";
 import { authRouter } from "./modules/auth/auth.routes.js";
 import { groupsRouter } from "./modules/groups/groups.routes.js";
 import { invitesRouter } from "./modules/invites/invites.routes.js";
+import { meRouter, reminderJobRouter } from "./modules/reminders/reminders.routes.js";
 
 export const app = express();
 
@@ -36,6 +37,8 @@ app.get("/api/health", (_req, res) => {
 app.use("/api/auth", authRouter);
 app.use("/api/groups", groupsRouter);
 app.use("/api/invites", invitesRouter);
+app.use("/api/me", meRouter);
+app.use("/api/internal", reminderJobRouter);
 
 // Rotas do React (ex.: /grupos/1, /convite/abc) devolvem o index.html; /api continua com 404 em JSON.
 if (frontendDist) {

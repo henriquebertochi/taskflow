@@ -172,3 +172,42 @@ usar cores cruas. Novos componentes: `npx shadcn@latest add <nome>` dentro de `a
 **Sessão:** o backend usa Bearer token, então o token fica em `localStorage`
 (`taskflow:session`), legível por qualquer script da página (risco de XSS). Um 401 em rota
 protegida encerra a sessão local. Em produção, defina `VITE_API_URL` se a API não for servida em `/api`.
+
+## Sprint 3 — progresso, linha do tempo e lembretes
+
+### Contratos da API
+
+As rotas abaixo usam o prefixo `/api`. As rotas de grupo exigem sessão Bearer e participação no grupo. As rotas `/me` usam o usuário da sessão.
+
+| Método e caminho | Entrada | Resposta |
+| --- | --- | --- |
+| `GET /groups/:id/progress` | ID do grupo | `{ summary, members }`. Ambos usam os campos numéricos `total`, `done`, `inProgress` e `overdue`. O resumo inclui `percentDone`. Cada linha inclui `id` e `name`. A linha “Sem responsável” tem `id: null`. |
+| `GET /groups/:id/timeline` | `includeDone=true` para mostrar concluídas | `{ total, overdue, thisWeek, upcoming }`. As listas usam o mesmo objeto de tarefa do quadro e são ordenadas por data e ID. |
+| `GET /me/upcoming-tasks` | Sessão Bearer | `{ tasks }`, com tarefas pendentes atribuídas ao usuário nos grupos dos quais participa. Cada objeto inclui `groupName`. A ordenação por data coloca as atrasadas primeiro. |
+| `GET /me/reminder-settings` | Sessão Bearer | `{ enabled, days }`. Padrão `{ "enabled": true, "days": 1 }`. |
+| `PUT /me/reminder-settings` | JSON com `enabled` booleano e `days` igual a `1` ou `3` | Preferências salvas no mesmo formato. |
+| `POST /internal/reminders` | Cabeçalho `X-Reminder-Key` com a chave do servidor | `{ sent, failed }` com o número de e-mails enviados e com falha. Chave incorreta ou ausente recebe 403. |
+
+O atraso usa o fuso `APP_TIMEZONE`. Na linha do tempo, “Esta semana” reúne prazos até domingo que não estão atrasados, incluindo concluídas de prazos passados quando o filtro está ativo. “Próximas” reúne prazos após domingo.
+
+### Teste local com recebimento do e-mail
+
+1. Na raiz do projeto, use Node.js 22 ou superior e execute `npm ci` e `npm run db:up`.
+2. Crie `apps/backend/.env` a partir de `apps/backend/.env.example` se ainda não existir. Preserve os valores do seu ambiente se já estiver configurado. Para usar o Mailpit local, configure `SMTP_HOST=localhost`, `SMTP_PORT=1025` e `APP_URL=http://localhost:5173`.
+3. Gere uma chave com `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"` e preencha `REMINDER_JOB_SECRET` no `.env`. Rode `npm run db:migrate` para aplicar a migration 003.
+4. Rode `npm run dev:backend` e `npm run dev:frontend` em terminais separados. Faça login, crie um grupo e uma tarefa atribuída à sua conta com prazo para amanhã.
+5. Envie a requisição abaixo usando a chave local. No PowerShell do Windows, use `curl.exe` no lugar de `curl`.
+
+```bash
+curl -i -X POST http://localhost:3333/api/internal/reminders -H "X-Reminder-Key: COLE_SUA_CHAVE_LOCAL"
+```
+
+6. Abra o Mailpit em <http://localhost:8025> e confira os links do e-mail. Repita o disparo. A segunda chamada deverá retornar `{"sent":0,"failed":0}` para o mesmo conjunto. A rotina registra um envio por usuário e data e cada tarefa por ID e prazo. Uma falha de SMTP permite nova tentativa e o processamento dos demais usuários continua.
+
+### Publicação
+
+No Render, adicione `REMINDER_JOB_SECRET` nas variáveis do backend e configure SMTP e `APP_URL` com os dados da aplicação publicada. No GitHub, em **Settings → Secrets and variables → Actions**, cadastre o secret `REMINDER_JOB_SECRET` com o mesmo valor e a variável `TASKFLOW_URL` com a URL pública do serviço Render, sem o sufixo `/api`.
+
+O workflow `.github/workflows/reminders.yml` dispara diariamente às 11h17 UTC (8h17 em São Paulo) na branch padrão. A opção **Run workflow** em **Actions → Lembretes de prazo** permite rodar a demonstração manualmente após a publicação.
+
+Rode `npm test`, `npm run lint -w @taskflow/frontend` e `npm run build`. Os testes do backend usam o banco separado `taskflow_test` configurado pelo Docker Compose.

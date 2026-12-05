@@ -1,10 +1,11 @@
+import { Badge } from "@/components/ui/badge"
 import { CalendarIcon, PencilIcon, Trash2Icon } from "lucide-react"
 import { Avatar } from "@/components/avatar"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import type { Task } from "@/lib/api/tasks"
 import { useAuth } from "@/lib/auth/auth-context"
-import { formatDate, relativeDue } from "@/lib/dates"
+import { daysUntil, formatDate, relativeDue } from "@/lib/dates"
 
 type TaskCardProps = {
   task: Task
@@ -21,6 +22,7 @@ export function TaskCard({ task, onEdit, onDelete, overdue = false, footer }: Ta
   const { user } = useAuth()
   const isMine = task.assignee != null && user != null && String(task.assignee.id) === String(user.id)
   const done = task.status === "done"
+  const remaining = daysUntil(task.dueDate)
 
   return (
     <Card size="sm" aria-label={task.title} role="article" data-overdue={overdue} className="group/task">
@@ -68,7 +70,7 @@ export function TaskCard({ task, onEdit, onDelete, overdue = false, footer }: Ta
             {overdue ? (
               <dd className="text-xs font-medium text-destructive">Atrasada</dd>
             ) : (
-              !done && <dd className="text-xs">{relativeDue(task.dueDate)}</dd>
+              !done && <dd className="text-xs">{remaining === 0 || remaining === 1 ? <Badge variant="secondary">{remaining === 0 ? "Vence hoje" : "Vence amanhã"}</Badge> : relativeDue(task.dueDate)}</dd>
             )}
           </div>
         </dl>

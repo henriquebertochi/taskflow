@@ -50,6 +50,9 @@ export function AppLayout() {
                 <DropdownMenuGroup>
                   <DropdownMenuLabel>{user?.email}</DropdownMenuLabel>
                   <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild>
+                    <Link to="/preferencias/lembretes">Preferências de lembrete</Link>
+                  </DropdownMenuItem>
                   <DropdownMenuItem onSelect={handleLogout}>
                     <LogOutIcon />
                     Sair

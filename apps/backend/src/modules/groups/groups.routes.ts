@@ -1,3 +1,4 @@
+import { progress, timeline } from "./group-insights.js";
 import { Router } from "express";
 import { requireAuth } from "../../middleware/auth.js";
 import { requireGroupCreator, requireGroupMember } from "../../middleware/group-access.js";
@@ -33,3 +34,11 @@ groupsRouter.post("/:id/invite", requireGroupCreator, async (req, res) => {
 });
 
 groupsRouter.use("/:id/tasks", tasksRouter);
+
+groupsRouter.get("/:id/progress", async (req, res) => {
+  res.json(await progress(req.group!.id));
+});
+
+groupsRouter.get("/:id/timeline", async (req, res) => {
+  res.json(await timeline(req.group!.id, req.query.includeDone === "true"));
+});

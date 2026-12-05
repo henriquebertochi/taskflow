@@ -1,3 +1,4 @@
+import { GroupProgress, GroupTimeline } from "./group-insights"
 import { useQuery } from "@tanstack/react-query"
 import { ClipboardListIcon, PlusIcon } from "lucide-react"
 import { useState } from "react"
@@ -17,6 +18,7 @@ import { TaskFormDialog } from "./task-form-dialog"
 export function TasksSection({ groupId }: { groupId: number }) {
   const tasksQuery = useQuery({ queryKey: taskKeys.list(groupId), queryFn: () => tasksApi.list(groupId) })
   const membersQuery = useQuery({ queryKey: groupKeys.members(groupId), queryFn: () => groupsApi.members(groupId) })
+  const [view, setView] = useState<"Quadro" | "Progresso" | "Linha do tempo">("Quadro")
   const [form, setForm] = useState<{ open: boolean; task?: Task }>({ open: false })
   const [deleting, setDeleting] = useState<Task | null>(null)
 
@@ -33,7 +35,12 @@ export function TasksSection({ groupId }: { groupId: number }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-medium">Quadro de tarefas</h2>
+        <nav aria-label="Visualização de tarefas" className="flex flex-wrap gap-1">
+          {(["Quadro", "Progresso", "Linha do tempo"] as const).map((label) => (
+            <Button key={label} variant={view === label ? "default" : "outline"}
+              aria-pressed={view === label} onClick={() => setView(label)}>{label}</Button>
+          ))}
+        </nav>
         {tasks && tasks.length > 0 && newTaskButton}
       </div>
 
@@ -51,6 +58,10 @@ export function TasksSection({ groupId }: { groupId: number }) {
           description="Crie tarefas e defina o responsável e o prazo de cada uma."
           action={newTaskButton}
         />
+      ) : view === "Progresso" ? (
+        <GroupProgress groupId={groupId} />
+      ) : view === "Linha do tempo" ? (
+        <GroupTimeline groupId={groupId} onEdit={openEdit} />
       ) : (
         <>
           <ProgressSummary summary={summarize(tasks!)} />

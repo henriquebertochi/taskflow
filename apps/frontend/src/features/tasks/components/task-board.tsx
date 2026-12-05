@@ -1,3 +1,4 @@
+import { upcomingKey } from "@/lib/api/sprint-three"
 import {
   DndContext,
   type DragEndEvent,
@@ -52,7 +53,10 @@ export function TaskBoard({ groupId, tasks, onEdit, onDelete }: TaskBoardProps) 
       toast.error(`Não foi possível mudar o status.${reason} A tarefa voltou para a coluna anterior.`)
     },
     // Confere com o que está salvo (inclusive mudanças de outros integrantes).
-    onSettled: () => queryClient.invalidateQueries({ queryKey: key }),
+    onSettled: () => Promise.all([
+      queryClient.invalidateQueries({ queryKey: key }),
+      queryClient.invalidateQueries({ queryKey: upcomingKey }),
+    ]),
   })
 
   const sensors = useSensors(

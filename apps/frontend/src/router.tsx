@@ -1,3 +1,4 @@
+import { ReminderSettingsPage } from "@/features/reminders/reminders"
 import { createBrowserRouter, Navigate, type RouteObject } from "react-router"
 import { AppLayout } from "@/components/app-layout"
 import { GuestRoute, ProtectedRoute } from "@/components/route-guards"
@@ -32,6 +33,7 @@ export const routes: RouteObject[] = [
         element: <AppLayout />,
         children: [
           { path: "/", element: <GroupsPage /> },
+          { path: "/preferencias/lembretes", element: <ReminderSettingsPage /> },
           { path: "/grupos/novo", element: <NewGroupPage /> },
           { path: "/grupos/:groupId", element: <GroupPage /> },
         ],
